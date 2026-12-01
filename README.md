@@ -214,6 +214,7 @@ error values.
 ## Reproduce it (2 minutes)
 
 ```bash
+python3 -m pip install -r requirements.txt   # first time only
 python3 src/generate_data.py   # rebuild the SAMPLE file (seed 20261114)
 python3 src/analyze.py         # summary.json + sentiment_report.md
 python3 src/build_sqlite.py    # data/processed/reviews.db

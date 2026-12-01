@@ -14,7 +14,7 @@ things in it): each review is written from an intended sentiment
 (positive / neutral / negative) using sentence pools whose words are
 in the lexicon in src/sentiment.py, so the lexicon scores the text
 the way a reader would. Sentiment differs by product on purpose
-(AirBuds Pro is the problem product, Glow Face Serum the best-liked),
+(AirBuds Pro is the problem product, Basmati Rice 5kg the best-liked),
 by channel (Daraz carries more delivery complaints, WhatsApp /
 Instagram more praise) and by month (complaints fall over the half
 year as the store fixes delivery). Stars follow the sentiment of
