@@ -37,5 +37,5 @@ Damaged product the top complaint in 121 reviews, Daraz the most
 negative channel at 32.96% against 20.65% on WhatsApp / Instagram,
 stars and text disagreeing in 79 reviews (including 5 five-star
 reviews with negative text), negative sentiment down 8.82 points
-from January to June, 169 automated checks passing, and a 2-page PDF
+from January to June, 170 automated checks passing, and a 2-page PDF
 the buyer sees before ordering.

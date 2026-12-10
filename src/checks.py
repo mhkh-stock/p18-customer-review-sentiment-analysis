@@ -31,6 +31,8 @@ PDF = PROJECT / "outputs" / "sentiment_report.pdf"
 SCHEMA = PROJECT / "sql" / "schema.sql"
 QUERIES = PROJECT / "sql" / "analysis_queries.sql"
 DB = PROJECT / "data" / "processed" / "reviews.db"
+README = PROJECT / "README.md"
+REQUIREMENTS = PROJECT / "requirements.txt"
 sys.path.insert(0, str(PROJECT / "src"))
 from sentiment import THEMES, score_and_classify, themes_in  # noqa: E402
 
@@ -559,6 +561,17 @@ if PDF.exists():
           "AirBuds Pro" in text)
     check("PDF text contains top theme",
           "Damaged product" in text)
+
+# ── docs agree with the pinned requirements ────────────────────────────
+req_text = REQUIREMENTS.read_text(encoding="utf-8")
+readme_text = README.read_text(encoding="utf-8")
+pinned = re.search(r"matplotlib==([0-9.]+)", req_text)
+check("README names the same matplotlib pin as requirements.txt",
+      pinned is not None and
+      f"matplotlib=={pinned.group(1)}" in readme_text and
+      "matplotlib==3.6.3" not in readme_text,
+      "README said 3.6.3 while requirements.txt pins 3.8.4 — 3.6.3 has "
+      "no Python 3.12 wheel")
 
 print(f"\n{len(ran) - len(fails)}/{len(ran)} checks passed")
 if fails:

@@ -70,8 +70,8 @@ and the report counts those reviews instead of hiding them.
 | `src/build_sqlite.py` | Loads the reviews into SQLite, scoring each one with the lexicon |
 | `src/build_workbook.py` | Builds the workbook: 7 sheets, live formulas |
 | `src/build_report.py` | Builds the 2-page PDF + chart from `outputs/summary.json` |
-| `src/checks.py` | Data-quality + reconciliation checks as code — 169 checks, all passing |
-| `requirements.txt` | Pinned: `openpyxl==3.1.2`, `reportlab==5.0.1`, `matplotlib==3.6.3` (Python 3.12) |
+| `src/checks.py` | Data-quality + reconciliation checks as code — 170 checks, all passing |
+| `requirements.txt` | Pinned: `openpyxl==3.1.2`, `reportlab==5.0.1`, `matplotlib==3.8.4` (Python 3.12) |
 
 ## How it fits together
 
@@ -86,7 +86,7 @@ Client review export (same columns) ──▶ src/analyze.py ──▶ summary.j
                                                  │              (7 sheets, live formulas)
                                                  ▼
                                        src/build_report.py ──▶ sentiment_report.pdf (2 pages)
-                                                 ▲ src/checks.py verifies all of it (169 checks)
+                                                 ▲ src/checks.py verifies all of it (170 checks)
 ```
 
 ## Headline numbers (SAMPLE — BazaarHub.pk, 6 months)
@@ -220,7 +220,7 @@ python3 src/analyze.py         # summary.json + sentiment_report.md
 python3 src/build_sqlite.py    # data/processed/reviews.db
 python3 src/build_workbook.py  # outputs/customer_review_sentiment_report_SAMPLE.xlsx
 python3 src/build_report.py    # outputs/sentiment_report.pdf (2 pages)
-python3 src/checks.py          # 169 checks — expect all passing
+python3 src/checks.py          # 170 checks — expect all passing
 ```
 
 On a real client file, replace `data/raw/reviews_SAMPLE.csv` with the
