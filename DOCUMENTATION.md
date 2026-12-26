@@ -60,7 +60,7 @@ One more requirement sits under all five: the client must be able to see why eve
 
 The deliverables are a 2-page PDF report and a live Excel workbook, backed by a markdown report, a JSON summary, six processed CSV files, and a SQLite database with SQL queries.
 
-An honest note on where the files live. The PDF, the workbook, the chart image, and the database are binary files. They are built by the scripts and they exist in my local copy, but they are not committed to this GitHub repo. The repo carries the raw data, the processed CSV files, the markdown report, the JSON summary, and every script needed to rebuild the rest. Section 10 gives the rebuild steps, and section 13 lists exactly what is in the repo and what is local-only.
+An honest note on where the files live. The PDF, the workbook, and the chart image are committed to this GitHub repo, so a clone already holds the deliverables. The database and the LibreOffice recalc copy are local-only and rebuildable. Section 10 gives the rebuild steps, and section 13 lists exactly what is in the repo and what is local-only.
 
 **The PDF report** (`outputs/sentiment_report.pdf`, built locally, 2 pages, A4) carries, in order:
 
@@ -145,11 +145,11 @@ src/sentiment.py ──────▶ src/analyze.py ──▶ data/processed/*
                                ▼
                         src/build_workbook.py ──▶ outputs/customer_review_
                                │                  sentiment_report_SAMPLE.xlsx
-                               │                  (local-only, 7 sheets)
+                               │                  (in repo, 7 sheets)
                                ▼
                         src/build_report.py ──▶ outputs/monthly_sentiment.png
                                                 outputs/sentiment_report.pdf
-                                                (local-only, 2 pages)
+                                                (in repo, 2 pages)
 src/checks.py ──▶ 170 checks over the data, JSON, CSVs, SQL, workbook,
                   LibreOffice recalc, and PDF
 ```
@@ -282,7 +282,7 @@ The workbook computes the same totals with live formulas: `COUNTIF` and `COUNTIF
 
 ## 8. Outputs
 
-The project produces ten output files. Two are in this repo. The rest are built locally by the scripts and are not committed, because they are binary or rebuildable. I state which is which for every file, so nobody clones the repo and wonders where the PDF is.
+The project produces ten output files. The report, summary, processed CSV files, PDF, workbook, and chart are in this repo. The database and the LibreOffice recalc copy are local-only and rebuildable. I state which is which for every file.
 
 **In this repo:**
 
@@ -290,10 +290,10 @@ The project produces ten output files. Two are in this repo. The rest are built 
 - **`outputs/summary.json`** — the machine-readable summary. The mix, categories, channels, months, products, cross-tab, agreement, themes, and actions. The PDF is built from this file.
 - **Six processed CSV files** in `data/processed/` — `reviews_scored.csv` (780 reviews with score and sentiment), `category_summary.csv` (5 rows), `channel_summary.csv` (3 rows), `monthly_summary.csv` (6 rows), `product_summary.csv` (15 rows, worst-first), and `theme_summary.csv` (8 rows). These sit under `data/`, but they are outputs of the analysis, so I list them here as well as in the file structure.
 
-**Built locally, not in this repo:**
+**Also in this repo (binary deliverables), plus two local-only files:**
 
-- **`outputs/sentiment_report.pdf`** — the deliverable. 2 pages, A4, about 50 KB in my local copy. It carries the SAMPLE warning, headline, category and channel tables, monthly table and chart, cross-tab, theme table, 3 recommendations, and method note. I confirmed the page count from the file itself.
-- **`outputs/customer_review_sentiment_report_SAMPLE.xlsx`** — the working report, about 264 KB in my local copy. Seven sheets:
+- **`outputs/sentiment_report.pdf`** — the deliverable, in this repo. 2 pages, A4. It carries the SAMPLE warning, headline, category and channel tables, monthly table and chart, cross-tab, theme table, 3 recommendations, and method note. I confirmed the page count from the file itself.
+- **`outputs/customer_review_sentiment_report_SAMPLE.xlsx`** — the working report, in this repo. Seven sheets:
   - *Dashboard* — 10 KPI formulas (total, positive, neutral, negative, negative %, positive %, average stars, average score, agreement, five-star-negative count), a monthly trend table, best/worst month cells, and a negative-%-by-month bar chart.
   - *Reviews* — all 780 reviews in 19 columns: the 8 input columns, sentiment score and sentiment as values, 8 live theme-flag formulas, and a has-theme flag. Header row frozen, review text wrapped.
   - *Sentiment by Category* — 5 categories, live `COUNTIFS` over Reviews, with a total row.
@@ -301,8 +301,8 @@ The project produces ten output files. Two are in this repo. The rest are built 
   - *Monthly Trend* — 6 months, same shape.
   - *Themes* — 8 themes with reviews mentioning, % of all, and % of negative, summed live from the Reviews flags, plus the 203 reviews mentioning at least one theme.
   - *Method* — how to read the workbook, the lexicon and its limits, and how to re-verify.
-- **`outputs/monthly_sentiment.png`** — the monthly positive-% vs negative-% grouped bar chart on its own, 1200 × 480 pixels. The same chart is embedded in the PDF.
-- **`data/processed/reviews.db`** — the SQLite database described in section 6, about 274 KB in my local copy.
+- **`outputs/monthly_sentiment.png`** — the monthly positive-% vs negative-% grouped bar chart on its own, in this repo, 1200 × 480 pixels. The same chart is embedded in the PDF.
+- **`data/processed/reviews.db`** — the SQLite database described in section 6. Local-only, rebuilt by `src/build_sqlite.py`.
 - **`outputs/.recalc/customer_review_sentiment_report_SAMPLE.xlsx`** — a LibreOffice-recalculated copy of the workbook. It exists only so the checks can read the calculated formula values. The `.gitignore` excludes it. It is a verification artefact, not a deliverable.
 
 One gap in the outputs, stated plainly: the workbook has no product sheet, and the PDF has no product table. Product detail lives in `product_summary.csv`, the JSON, and the markdown report's worst-5 table. The PDF names only the worst and best product in one line.
@@ -331,16 +331,16 @@ The checks fall into eight groups.
 
 Beyond the script, I verified a few things by hand for this document. I rebuilt the whole project from a clean copy holding only the files in this repo: generate, analyse, load the database, build the workbook, build the report. The regenerated raw CSV and all six processed CSV files, the JSON, and the markdown report came out byte-identical to the copies in the repo. After a LibreOffice recalculation, all 170 checks passed in the clean copy too.
 
-What the checks do not cover, I should state. They pin the SAMPLE's expected values, so on a real client's file they fail by design until the expected numbers are updated. They need the local-only files: without the database, workbook, and PDF built first, the checks cannot pass, and without the LibreOffice recalc copy they run 141 checks instead of 170 and print a note saying the recalc checks were skipped. They check that the PDF exists, has 2 pages, and contains three key strings. They do not read every number in the PDF. And they cannot check the lexicon against real customer language, because the sample text was generated from the lexicon's own words.
+What the checks do not cover, I should state. They pin the SAMPLE's expected values, so on a real client's file they fail by design until the expected numbers are updated. They need the database built first (the workbook and PDF are in the repo): without it, the checks cannot pass, and without the LibreOffice recalc copy they run 141 checks instead of 170 and print a note saying the recalc checks were skipped. They check that the PDF exists, has 2 pages, and contains three key strings. They do not read every number in the PDF. And they cannot check the lexicon against real customer language, because the sample text was generated from the lexicon's own words.
 
 ## 10. How to run / reproduce
 
 From a fresh clone of this repo, five steps reproduce the sample:
 
-1. Clone the repo and move into its folder: `git clone https://github.com/mhkh-stock/p18-customer-review-sentiment-analysis` then `cd p18-customer-review-sentiment-analysis`. The clone already contains the raw SAMPLE CSV, the processed CSV files, the JSON, and the markdown report. It does not contain the PDF, workbook, chart, or database. Those are built in step 3.
+1. Clone the repo and move into its folder: `git clone https://github.com/mhkh-stock/p18-customer-review-sentiment-analysis` then `cd p18-customer-review-sentiment-analysis`. The clone already contains the raw SAMPLE CSV, the processed CSV files, the JSON, the markdown report, and the PDF, workbook, and chart. It does not contain the database or the recalc copy. Those are built in steps 3 and 4.
 2. Install the pinned dependencies: `python3 -m pip install -r requirements.txt` (openpyxl 3.1.2, reportlab 5.0.1, matplotlib 3.8.4, verified with Python 3.12).
 3. Run the pipeline: `python3 src/analyze.py`, then `python3 src/build_sqlite.py`, then `python3 src/build_workbook.py`, then `python3 src/build_report.py`. This rebuilds the processed files, the database, the 7-sheet workbook, the chart, and the 2-page PDF. To also regenerate the SAMPLE data itself, run `python3 src/generate_data.py` first. Seed 20261114 makes the CSV identical to the one in the repo.
-4. Recalculate the workbook in LibreOffice, so the checks can read formula values: `soffice --headless --calc --convert-to xlsx --outdir outputs/.recalc outputs/customer_review_sentiment_report_SAMPLE.xlsx`. Without this step the checks still pass, but they run 141 checks and skip the 29 recalc checks. The README's reproduce list does not mention this step, so following the README alone gives 141 passing checks, not 170. I state that here so the difference is not a surprise.
+4. Recalculate the workbook in LibreOffice, so the checks can read formula values: `soffice --headless --calc --convert-to xlsx --outdir outputs/.recalc outputs/customer_review_sentiment_report_SAMPLE.xlsx`. Without this step the checks still pass, but they run 141 checks and skip the 29 recalc checks. The README's reproduce list includes this step.
 5. Run the checks: `python3 src/checks.py`. Expect "170/170 checks passed". Then open `outputs/sentiment_report.pdf`. The headline shows 780 reviews, 52.31% positive, and 27.82% negative. The checks also use the `pdfinfo` and `pdftotext` command-line tools to inspect the PDF, so those must be installed.
 
 For a real client, replace `data/raw/reviews_SAMPLE.csv` with their review export in the same 8 columns and skip `generate_data.py`. Then update the written-in sample values before trusting the outputs: the category, channel, and month lists in `src/analyze.py`, `src/build_workbook.py`, and `src/checks.py`; the store name and period labels; the recommendation wording; and the expected values in the checks. Until the checks' expected values are updated, they will fail on client data by design. That failure is the reminder to update them, not a sign the analysis is wrong. The workbook's Reviews sheet also needs care on a real file: the sentiment score and sentiment columns are values written by the builder, not formulas, so pasting new review text into the sheet does not rescore it. New text must be scored with `src/sentiment.py` and the workbook rebuilt.
@@ -382,7 +382,7 @@ I keep this section blunt. A client should know the edges before paying, not aft
 - **No product sheet in the workbook, no product table in the PDF.** Product detail is in the CSV, JSON, and markdown outputs. A client who wants products in Excel needs that sheet added.
 - **Ranking is by negative share alone.** Small-base products can rank high on a handful of reviews. Green Tea Pack is 4th worst at 33.33% on 33 reviews. Counts sit beside every share so the owner can weigh volume, but the ranking itself does not.
 - **The database schema allows one inconsistency.** Category is stored on both the fact row and `dim_product`, with no constraint forcing them to agree. Both come from the same CSV at load time and the checks verify the mapping, but the schema alone does not guarantee it.
-- **Checks pin the sample and need local files.** Expected values are the sample's numbers. The database, workbook, and PDF must be built before the checks can pass, and the full 170 need the LibreOffice recalc copy, which the README's reproduce list does not mention. Without it, 141 checks run and the rest are skipped with a printed note.
+- **Checks pin the sample and need local files.** Expected values are the sample's numbers. The database must be built before the checks can pass (the workbook and PDF are in the repo), and the full 170 need the LibreOffice recalc copy, which the README's reproduce list includes. Without it, 141 checks run and the rest are skipped with a printed note.
 - **No review collection.** The client exports their reviews from their store, Daraz, or Meta. Scraping is a separate service. If the export is incomplete, the report is incomplete.
 - **Sentiment is one lens.** It says what customers wrote, not what they bought, returned, or spent. A product can score well and still lose money. This report should sit beside sales and returns data, not replace them.
 - **Pinned chart library.** `requirements.txt` pins matplotlib 3.8.4, the oldest 3.x release with a Python 3.12 wheel. Older pins fail to install on Python 3.12. The pin is deliberate and the file says why.
@@ -391,7 +391,7 @@ None of these limits break the core promise. The owner learns what customers act
 
 ## 13. File structure
 
-The repo on GitHub holds 25 files, including this document. I checked the repo contents directly before writing this list. Five more files exist in my local copy only: the PDF, the workbook, the chart image, the database, and the LibreOffice recalc copy. They are binary or rebuildable, so they stay out of the repo, and the scripts rebuild them. I mark them local-only below so the list is honest about both places.
+The repo on GitHub holds 28 files, including this document and the binary deliverables (PDF, workbook, chart image). Two more files are local-only: the database and the LibreOffice recalc copy, both rebuildable and marked local-only below.
 
 ```text
 p18-customer-review-sentiment-analysis/
@@ -420,12 +420,12 @@ p18-customer-review-sentiment-analysis/
 │   ├── sentiment_report.md    Findings report, all tables
 │   ├── summary.json           Machine-readable summary
 │   ├── sentiment_report.pdf   The deliverable: 2-page report
-│   │                          (local-only, rebuilt by script)
+│   │                          (in repo, rebuilt by script)
 │   ├── customer_review_sentiment_report_SAMPLE.xlsx
 │   │                          7-sheet live-formula workbook
-│   │                          (local-only, rebuilt by script)
+│   │                          (in repo, rebuilt by script)
 │   ├── monthly_sentiment.png  Monthly sentiment chart
-│   │                          (local-only, rebuilt by script)
+│   │                          (in repo, rebuilt by script)
 │   └── .recalc/
 │       └── customer_review_sentiment_report_SAMPLE.xlsx
 │                              LibreOffice recalculated copy for

@@ -220,7 +220,8 @@ python3 src/analyze.py         # summary.json + sentiment_report.md
 python3 src/build_sqlite.py    # data/processed/reviews.db
 python3 src/build_workbook.py  # outputs/customer_review_sentiment_report_SAMPLE.xlsx
 python3 src/build_report.py    # outputs/sentiment_report.pdf (2 pages)
-python3 src/checks.py          # 170 checks — expect all passing
+soffice --headless --calc --convert-to xlsx --outdir outputs/.recalc outputs/customer_review_sentiment_report_SAMPLE.xlsx  # recalc copy for 29 value checks (needs LibreOffice)
+python3 src/checks.py          # 170 checks — expect all passing (141 without the recalc step)
 ```
 
 On a real client file, replace `data/raw/reviews_SAMPLE.csv` with the
